@@ -9,22 +9,17 @@
     "48": "icon/48.png",
     "128": "icon/128.png"
   },
+  "permissions": ["activeTab", "scripting", "storage", "unlimitedStorage"],
+  "optional_host_permissions": ["*://*/*"],
   "action": {
     "default_title": "Xaction Details"
+  },
+  "options_ui": {
+    "page": "src/options.html",
+    "open_in_tab": false
   },
   "background": {
     "service_worker": "src/background.js",
     "type": "module"
-  },
-  "content_scripts": [
-    {
-      "matches": ["https://*.chase.com/*"],
-      "js": ["src/chaseContent.js"]
-    },
-    {
-      "matches": ["https://*.amazon.com/*"],
-      "js": ["src/amazonContent.js"]
-    }
-  ],
-  "permissions": ["unlimitedStorage"]
+  }
 }

@@ -26,6 +26,17 @@ interface Db extends DBSchema {
   };
 }
 
+/*
+TODO!
+chrome.runtime.onInstalled.addListener(async (details) => {
+  console.log(`Extension installed at ${new Date()}`, details);
+  const config = await getXadConfig();
+  if (config === null || isXadConfigIncomplete(config)) {
+    chrome.tabs.create({ url: 'src/onboarding.html' });
+  }
+  });
+ */
+
 chrome.runtime.onMessage.addListener(async (msg) => {
   if (!isRpcRequest(msg)) {
     return;
@@ -111,6 +122,25 @@ function dispatch<K extends keyof XactionServiceWorkerMethods>(req: {
   return fn(...req.args);
 }
 
-import { testActual } from './private/testActual';
+/*
+// something is very broken in our config setup
+import { type XadConfig, getXadConfig, isXadConfigIncomplete } from './config';
+import { ActualHttpClient, testActual } from './testActual';
 console.log('testing actual');
-testActual().then(() => console.log('tested actual'))
+function fail(message = 'Internal error'): never {
+  throw new Error(message);
+}
+let config: XadConfig['actual'] | null = null;
+getXadConfig()
+  .then((c) => (config = (c || fail('Extension configuration missing')).actual))
+  .catch((e) => {
+    console.error('Failure getting config', e);
+  });
+
+const api = new ActualHttpClient(config || fail('wtf'));
+testActual(api, null)
+  .then(() => console.log('tested actual'))
+  .catch((e) => {
+    console.error('Failure testing actual', e);
+  });
+ */
