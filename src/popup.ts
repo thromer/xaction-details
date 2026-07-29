@@ -1,3 +1,4 @@
+type ContentScript = { js: string[]; matches: string[] };
 const SCRIPT_FILE_RULES = [
   {
     regex: /^https:\/\/secure\.chase\.com$/,
@@ -12,7 +13,7 @@ const SCRIPT_FILE_RULES = [
 class Popup {
   private readonly origin: string;
   private readonly tabId: number;
-  private readonly contentScript: { js: string[]; matches: string[] } | null;
+  private readonly contentScript: ContentScript | null;
   private readonly statusElement: HTMLDivElement;
   private readonly grantButton: HTMLButtonElement;
   constructor(tab: chrome.tabs.Tab | undefined) {
@@ -29,56 +30,81 @@ class Popup {
     });
     this.contentScript =
       SCRIPT_FILE_RULES.find((r) => r.regex.test(this.origin))?.contentScript ?? null;
-    this.refreshStatus().catch((e) => console.error('refreshStatus failed', e));
+    this.init().catch((e) => console.error('init failed', e));
   }
-  async refreshStatus() {
-    let grantable = false;
-    let status: string;
-    if (this.contentScript == null) {
-      status = `Extension not supported for ${this.origin}`;
-    } else {
-      grantable = !(await chrome.permissions.contains({ origins: this.contentScript.matches }));
-      status = grantable ? 'Access not granted' : 'Access granted';
+  private async init(): Promise<void> {
+    const granted = await this.refreshStatus();
+    if (granted) {
+      await this.toggleUiAndClose();
     }
-    this.statusElement.textContent = status;
-    this.grantButton.style.display = grantable ? 'block' : 'none';
   }
-  async handleGrantClick() {
+
+  // Pure status reflection. No side effects beyond updating the DOM. Returns whether granted.
+  private async refreshStatus(): Promise<boolean> {
+    if (this.contentScript == null) {
+      this.statusElement.textContent = `Extension not supported for ${this.origin}`;
+      this.grantButton.style.display = 'none';
+      return false;
+    }
+    const granted = await chrome.permissions.contains({ origins: this.contentScript.matches });
+    this.statusElement.textContent = granted ? 'Access granted' : 'Access not granted';
+    this.grantButton.style.display = granted ? 'none' : 'block';
+    return granted;
+  }
+
+  private async toggleUiAndClose(): Promise<void> {
+    try {
+      await chrome.tabs.sendMessage(this.tabId, { type: 'TOGGLE_UI' });
+    } catch {
+      // Tab not listening, ok to swallow exception.
+    }
+    window.close();
+  }
+  private async handleGrantClick() {
     if (this.contentScript == null) {
       console.warn(`grantButton accidentally enabled for ${this.origin}`);
       await this.refreshStatus();
       return;
     }
     this.grantButton.disabled = true;
+    let success = false;
     try {
-      const granted = await chrome.permissions.request({ origins: this.contentScript.matches });
-      if (!granted) return;
-      const id = `content-${this.origin}`;
-      const existing = await chrome.scripting.getRegisteredContentScripts({ ids: [id] });
-      if (existing.length > 0) {
-        await chrome.scripting.updateContentScripts([
-          { id, matches: this.contentScript.matches, js: this.contentScript.js },
-        ]);
-      } else {
-        await chrome.scripting.registerContentScripts([
-          { id, matches: this.contentScript.matches, js: this.contentScript.js },
-        ]);
-      }
-      await chrome.scripting.executeScript({
-        target: { tabId: this.tabId },
-        files: this.contentScript.js,
-      });
+      success = await this.doGrant(this.contentScript);
     } catch (e) {
       console.error('Problem granting access', e);
       this.statusElement.textContent = `Problem granting access: ${(e as Error).message}`;
-    } finally {
-      this.grantButton.disabled = false;
+    }
+    this.grantButton.disabled = false;
+    if (success) {
+      await this.toggleUiAndClose();
+    } else {
       await this.refreshStatus();
     }
+  }
+  private async doGrant(contentScript: ContentScript): Promise<boolean> {
+    const granted = await chrome.permissions.request({ origins: contentScript.matches });
+    if (!granted) return false;
+    const id = `content-${this.origin}`;
+    const existing = await chrome.scripting.getRegisteredContentScripts({ ids: [id] });
+    if (existing.length > 0) {
+      await chrome.scripting.updateContentScripts([
+        { id, matches: contentScript.matches, js: contentScript.js },
+      ]);
+    } else {
+      await chrome.scripting.registerContentScripts([
+        { id, matches: contentScript.matches, js: contentScript.js },
+      ]);
+    }
+    await chrome.scripting.executeScript({
+      target: { tabId: this.tabId },
+      files: contentScript.js,
+    });
+    return true;
   }
 }
 
 async function createPopup() {
+  console.log(JSON.stringify(chrome.tabs.query({})));
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
   return new Popup(tab);
 }

@@ -10,7 +10,6 @@ const baseOutput = {
   assetFileNames: 'assets/[name].[ext]',
 };
 
-/*
 async function buildContentScript(name) {
   await build({
     build: {
@@ -27,7 +26,6 @@ async function buildContentScript(name) {
     },
   });
 }
- */
 
 async function buildHtmlPage(name) {
   await build({
@@ -41,9 +39,9 @@ async function buildHtmlPage(name) {
           entryFileNames: `src/${name}.js`,
           format: 'iife',
           codeSplitting: false,
-          sourcemap: 'inline',
         },
       },
+      sourcemap: 'inline',
     },
   });
 }
@@ -58,20 +56,20 @@ async function buildBackground() {
           ...baseOutput,
           entryFileNames: 'src/background.js',
           chunkFileNames: 'src/[name].js',
-          sourcemap: 'inline',
         },
       },
+      sourcemap: 'inline',
     },
   });
 }
 
-// const contentEntries = ['chaseContent', 'amazonContent'];
+const contentEntries = ['chaseContent', 'amazonContent'];
 const htmlEntries = ['onboarding', 'options', 'popup'];
-/*
+
 for (const name of contentEntries) {
   await buildContentScript(name);
 }
- */
+
 for (const name of htmlEntries) {
   await buildHtmlPage(name);
 }

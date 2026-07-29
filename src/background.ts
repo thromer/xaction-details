@@ -3,6 +3,8 @@ import type { DBSchema, IDBPDatabase } from 'idb';
 import type { XactionServiceWorkerMethods, XactionServiceWorkerRequest } from './rpc';
 import type { AmazonInvoice, AmazonOrderNumber } from './amazon';
 import type { ChaseTransaction, ChaseTransactionId } from './chase';
+import { getXadConfig, isXadConfigIncomplete } from './config';
+import { ActualHttpClient, testActual } from './testActual';
 
 const DB_NAME = 'xaction-details-db';
 const DB_VERSION = 1;
@@ -26,16 +28,15 @@ interface Db extends DBSchema {
   };
 }
 
-/*
-TODO!
 chrome.runtime.onInstalled.addListener(async (details) => {
   console.log(`Extension installed at ${new Date()}`, details);
-  const config = await getXadConfig();
-  if (config === null || isXadConfigIncomplete(config)) {
-    chrome.tabs.create({ url: 'src/onboarding.html' });
+  if (details.reason === 'install') {
+    const config = await getXadConfig();
+    if (config == null || isXadConfigIncomplete(config)) {
+      chrome.tabs.create({ url: 'src/onboarding.html' });
+    }
   }
-  });
- */
+});
 
 chrome.runtime.onMessage.addListener(async (msg) => {
   if (!isRpcRequest(msg)) {
@@ -103,6 +104,19 @@ const rpcMethods: XactionServiceWorkerMethods = {
       console.debug(`wrote ${req.id}`);
     }
     await tx.done;
+  },
+  async testActual() {
+    console.log('testing actual');
+    function fail(message = 'Internal error'): never {
+      throw new Error(message);
+    }
+    const xadConfig = await getXadConfig();
+    if (xadConfig == null || isXadConfigIncomplete(xadConfig)) {
+      throw new Error('Incomplete Actual configuration, update extension options');
+    }
+    const api = new ActualHttpClient(xadConfig.actual || fail('wtf'));
+    await testActual(api);
+    console.log('tested actual');
   },
 };
 

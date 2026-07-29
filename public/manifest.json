@@ -12,7 +12,8 @@
   "permissions": ["activeTab", "scripting", "storage", "unlimitedStorage"],
   "optional_host_permissions": ["*://*/*"],
   "action": {
-    "default_title": "Xaction Details"
+    "default_title": "Xaction Details",
+    "default_popup": "src/popup.html"
   },
   "options_ui": {
     "page": "src/options.html",

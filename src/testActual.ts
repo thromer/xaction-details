@@ -40,7 +40,7 @@ function renderAccountLabel(account: Account): string {
   return `${account.name} (${account.offbudget ? 'off-budget' : 'on-budget'})`;
 }
 
-export async function testActual(client: ActualHttpClient, budgetSyncId: string | null) {
+export async function testActual(client: ActualHttpClient, budgetSyncId: string | null = null) {
   console.log('in testActual');
   const accounts = await client.listAccounts(budgetSyncId);
   const message = accounts.map((a) => renderAccountLabel(a)).join(',');

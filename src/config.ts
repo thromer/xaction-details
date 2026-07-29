@@ -23,7 +23,7 @@ export async function setXadConfig(xadConfig: XadConfig) {
       origins: [`${getOrigin(xadConfig.actual.apiServerUrl)}/v1/*`],
     });
   }
-  await chrome.storage.local.set({ CONFIG_KEY: { ...xadConfig, hasPermission } });
+  await chrome.storage.local.set({ [CONFIG_KEY]: { ...xadConfig, hasPermission } });
   if (!hasPermission) {
     throw new Error('Permission was denied. Extension will not connect to Actual Budget.');
   }

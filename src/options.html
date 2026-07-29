@@ -7,14 +7,22 @@
 </head>
 <body>
   <p>Actual Budget Configuration.</p>
-  <label for="serverUrl">API Server URL:</label>
-  <input type="url" id="serverUrl" required />
-  <label for="apiKey">API Server API key:</label>
-  <input id="apiKey" required />
-  <label for="syncId">Actual Budget Sync ID:</label>
-  <input id="syncId" required />
-  <label for="chaseAccountId">Actual Budget Chase Account ID:</label>
-  <input id="chaseAccountId" required />
+  <div>
+    <label for="serverUrl">API Server URL:</label>
+    <input type="url" id="serverUrl" required />
+  </div>
+  <div>
+    <label for="apiKey">API Server API key:</label>
+    <input id="apiKey" required />
+  </div>
+  <div>
+    <label for="syncId">Actual Budget Sync ID:</label>
+    <input id="syncId" required />
+  </div>
+  <div>
+    <label for="chaseAccountId">Actual Budget Chase Account ID:</label>
+    <input id="chaseAccountId" required />
+  </div>
   <button type="submit" id="saveButton">Authorize & Save</button>
   <div id="status"></div>
   <script type="module">
