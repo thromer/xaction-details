@@ -6,7 +6,7 @@
   "license": "MIT",
   "type": "module",
   "scripts": {
-    "actual-http-api": "pnpm --filter openapi-gen generate \"$PWD/actual-http-api/swagger.json\" \"$PWD/src/gen/actual-http-api.d.ts\"",
+    "actual-http-api": "mkdir -p src/gen && pnpm --filter openapi-gen generate \"$PWD/actual-http-api/swagger.json\" \"$PWD/src/gen/actual-http-api.d.ts\"",
     "prebuild": "pnpm actual-http-api",
     "prelint": "pnpm actual-http-api",
     "pretest": "pnpm actual-http-api",
